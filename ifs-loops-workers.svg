@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1500" font-family="'Comic Sans MS', 'Segoe UI', system-ui, sans-serif" font-size="15">
+  <defs>
+    <marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1e1e1e"/>
+    </marker>
+    <style>
+      .box  { stroke:#1e1e1e; stroke-width:2; fill:#fff; }
+      .lbl  { fill:#1e1e1e; text-anchor:middle; dominant-baseline:middle; }
+      .lbll { fill:#1e1e1e; text-anchor:start;  dominant-baseline:hanging; }
+      .ln   { stroke:#1e1e1e; stroke-width:2; fill:none; marker-end:url(#arrowhead); }
+      .ttl  { font-size:26px; font-weight:bold; }
+      .sub  { font-size:13px; fill:#444; }
+      .sm   { font-size:12px; fill:#444; }
+      .yes  { font-size:13px; fill:#1e1e1e; }
+    </style>
+  </defs>
+
+  <!-- background -->
+  <rect width="100%" height="100%" fill="#fafafa"/>
+
+  <!-- Title -->
+  <text x="500" y="36" class="lbl ttl">Digital Workers Workflow — IFs &amp; Loops</text>
+  <text x="500" y="62" class="lbl sub">Boxes = specialized digital workers • Diamonds = IF branches • Curved arrows = LOOPS</text>
+
+  <!-- ====== MAIN FLOW (center column at x=520) ====== -->
+
+  <!-- Start ellipse -->
+  <ellipse cx="520" cy="140" rx="100" ry="30" class="box" fill="#dfe6e9"/>
+  <text x="520" y="142" class="lbl" font-size="20">Start</text>
+
+  <!-- arrow start -> researcher -->
+  <line x1="520" y1="170" x2="520" y2="218" class="ln"/>
+
+  <!-- Researcher -->
+  <rect x="360" y="220" width="320" height="80" rx="6" class="box" fill="#bee5eb"/>
+  <text x="520" y="252" class="lbl" font-weight="bold">Researcher Worker</text>
+  <text x="520" y="275" class="lbl sm">gathers info / search</text>
+
+  <!-- arrow researcher -> dInfo -->
+  <line x1="520" y1="300" x2="520" y2="358" class="ln"/>
+
+  <!-- Decision: info found? -->
+  <polygon points="520,360 640,425 520,490 400,425" class="box" fill="#ffe5a0"/>
+  <text x="520" y="418" class="lbl" font-weight="bold">IF</text>
+  <text x="520" y="438" class="lbl">info found?</text>
+
+  <!-- arrow dInfo -> coder (yes) -->
+  <line x1="520" y1="490" x2="520" y2="538" class="ln"/>
+  <text x="532" y="510" class="yes">yes</text>
+
+  <!-- Coder -->
+  <rect x="360" y="540" width="320" height="80" rx="6" class="box" fill="#c3e6cb"/>
+  <text x="520" y="572" class="lbl" font-weight="bold">Coder Worker</text>
+  <text x="520" y="595" class="lbl sm">writes implementation</text>
+
+  <!-- arrow coder -> reviewer -->
+  <line x1="520" y1="620" x2="520" y2="678" class="ln"/>
+
+  <!-- Reviewer -->
+  <rect x="360" y="680" width="320" height="80" rx="6" class="box" fill="#ffeeba"/>
+  <text x="520" y="712" class="lbl" font-weight="bold">Reviewer Worker</text>
+  <text x="520" y="735" class="lbl sm">reviews diff &amp; comments</text>
+
+  <!-- arrow reviewer -> dApproved -->
+  <line x1="520" y1="760" x2="520" y2="798" class="ln"/>
+
+  <!-- Decision: approved? -->
+  <polygon points="520,800 640,865 520,930 400,865" class="box" fill="#ffe5a0"/>
+  <text x="520" y="858" class="lbl" font-weight="bold">IF</text>
+  <text x="520" y="878" class="lbl">approved?</text>
+
+  <!-- arrow dApproved -> tester -->
+  <line x1="520" y1="930" x2="520" y2="978" class="ln"/>
+  <text x="532" y="950" class="yes">yes</text>
+
+  <!-- Tester -->
+  <rect x="360" y="980" width="320" height="80" rx="6" class="box" fill="#f5c6cb"/>
+  <text x="520" y="1012" class="lbl" font-weight="bold">Tester Worker</text>
+  <text x="520" y="1035" class="lbl sm">runs unit + e2e tests</text>
+
+  <!-- arrow tester -> dTests -->
+  <line x1="520" y1="1060" x2="520" y2="1098" class="ln"/>
+
+  <!-- Decision: tests pass? -->
+  <polygon points="520,1100 640,1165 520,1230 400,1165" class="box" fill="#ffe5a0"/>
+  <text x="520" y="1158" class="lbl" font-weight="bold">IF</text>
+  <text x="520" y="1178" class="lbl">tests pass?</text>
+
+  <!-- arrow dTests -> deployer -->
+  <line x1="520" y1="1230" x2="520" y2="1278" class="ln"/>
+  <text x="532" y="1250" class="yes">yes</text>
+
+  <!-- Deployer -->
+  <rect x="360" y="1280" width="320" height="80" rx="6" class="box" fill="#d6c6f0"/>
+  <text x="520" y="1312" class="lbl" font-weight="bold">Deployer Worker</text>
+  <text x="520" y="1335" class="lbl sm">ships to production</text>
+
+  <!-- arrow deployer -> end -->
+  <line x1="520" y1="1360" x2="520" y2="1398" class="ln"/>
+
+  <!-- End ellipse -->
+  <ellipse cx="520" cy="1428" rx="100" ry="30" class="box" fill="#dfe6e9"/>
+  <text x="520" y="1430" class="lbl" font-size="20">End</text>
+
+  <!-- ====== LOOP arrows (right side) ====== -->
+
+  <!-- LOOP 1: dInfo (no) -> back up to researcher right edge -->
+  <path d="M 640 425 L 760 425 L 760 260 L 684 260" class="ln"/>
+  <text x="650" y="408" class="yes">no — retry search</text>
+  <text x="770" y="340" class="sm" font-weight="bold">LOOP 1</text>
+  <text x="770" y="358" class="sm">retry research</text>
+  <text x="770" y="374" class="sm">until info found</text>
+
+  <!-- LOOP 2: dApproved (no) -> back up to coder right edge -->
+  <path d="M 640 865 L 820 865 L 820 580 L 684 580" class="ln"/>
+  <text x="650" y="848" class="yes">no — revise diff</text>
+  <text x="830" y="710" class="sm" font-weight="bold">LOOP 2</text>
+  <text x="830" y="728" class="sm">revise until</text>
+  <text x="830" y="744" class="sm">reviewer approves</text>
+
+  <!-- LOOP 3: dTests (no) -> back up to coder right edge -->
+  <path d="M 640 1165 L 880 1165 L 880 580 L 684 580" class="ln"/>
+  <text x="650" y="1148" class="yes">no — fix bug</text>
+  <text x="890" y="850" class="sm" font-weight="bold">LOOP 3</text>
+  <text x="890" y="868" class="sm">fix code &amp; re-test</text>
+  <text x="890" y="884" class="sm">until green</text>
+
+  <!-- ====== LEFT LEGEND ====== -->
+  <text x="40" y="180" class="lbll" font-size="20" font-weight="bold">Digital Workers</text>
+
+  <!-- Researcher -->
+  <rect x="40" y="200" width="240" height="70" rx="6" class="box" fill="#bee5eb"/>
+  <text x="52" y="222" class="lbll" font-weight="bold">Researcher</text>
+  <text x="52" y="248" class="lbll sm">finds context &amp; sources</text>
+
+  <!-- Coder -->
+  <rect x="40" y="290" width="240" height="70" rx="6" class="box" fill="#c3e6cb"/>
+  <text x="52" y="312" class="lbll" font-weight="bold">Coder</text>
+  <text x="52" y="338" class="lbll sm">writes &amp; edits code</text>
+
+  <!-- Reviewer -->
+  <rect x="40" y="380" width="240" height="70" rx="6" class="box" fill="#ffeeba"/>
+  <text x="52" y="402" class="lbll" font-weight="bold">Reviewer</text>
+  <text x="52" y="428" class="lbll sm">judges quality of diff</text>
+
+  <!-- Tester -->
+  <rect x="40" y="470" width="240" height="70" rx="6" class="box" fill="#f5c6cb"/>
+  <text x="52" y="492" class="lbll" font-weight="bold">Tester</text>
+  <text x="52" y="518" class="lbll sm">runs tests, catches bugs</text>
+
+  <!-- Deployer -->
+  <rect x="40" y="560" width="240" height="70" rx="6" class="box" fill="#d6c6f0"/>
+  <text x="52" y="582" class="lbll" font-weight="bold">Deployer</text>
+  <text x="52" y="608" class="lbll sm">ships to environments</text>
+
+  <!-- Control-flow legend -->
+  <text x="40" y="680" class="lbll" font-size="20" font-weight="bold">Control flow</text>
+
+  <!-- IF diamond -->
+  <polygon points="95,710 150,750 95,790 40,750" class="box" fill="#ffe5a0"/>
+  <text x="95" y="752" class="lbl" font-weight="bold">IF</text>
+  <text x="165" y="744" class="lbll sm">branches the flow</text>
+  <text x="165" y="762" class="lbll sm">yes / no</text>
+
+  <!-- LOOP icon -->
+  <path d="M 60 830 L 130 830 L 130 870 L 60 870 L 60 850" class="ln"/>
+  <text x="165" y="838" class="lbll sm" font-weight="bold">LOOP</text>
+  <text x="165" y="856" class="lbll sm">retry until</text>
+  <text x="165" y="872" class="lbll sm">condition met</text>
+</svg>
