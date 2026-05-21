@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Digital Workers: IFs &amp; Loops — Excalidraw</title>
+
+  <!-- Excalidraw needs to know where to load fonts / assets from -->
+  <script>
+    window.EXCALIDRAW_ASSET_PATH =
+      "https://esm.sh/@excalidraw/excalidraw@0.18.0/dist/prod/";
+  </script>
+
+  <link
+    rel="stylesheet"
+    href="https://esm.sh/@excalidraw/excalidraw@0.18.0/dist/prod/index.css"
+  />
+
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; background: #fafafa; }
+    #app { width: 100vw; height: 100vh; }
+    .fallback {
+      font-family: system-ui, sans-serif;
+      padding: 16px;
+      color: #555;
+    }
+  </style>
+
+  <!-- ESM import map: lets us write `import ... from "react"` style -->
+  <script type="importmap">
+  {
+    "imports": {
+      "react": "https://esm.sh/react@18.2.0",
+      "react/jsx-runtime": "https://esm.sh/react@18.2.0/jsx-runtime",
+      "react-dom": "https://esm.sh/react-dom@18.2.0",
+      "react-dom/client": "https://esm.sh/react-dom@18.2.0/client",
+      "@excalidraw/excalidraw": "https://esm.sh/@excalidraw/excalidraw@0.18.0?external=react,react-dom"
+    }
+  }
+  </script>
+</head>
+
+<body>
+  <div id="app">
+    <div class="fallback">Loading Excalidraw…</div>
+  </div>
+
+  <script type="module">
+    import React from "react";
+    import { createRoot } from "react-dom/client";
+    import { Excalidraw } from "@excalidraw/excalidraw";
+
+    // ---------- helpers ----------
+    let _seed = 1;
+    const nextSeed = () => ++_seed;
+    const uid = (() => { let i = 0; return (p) => `${p}_${++i}`; })();
+
+    const baseProps = () => ({
+      version: 1,
+      versionNonce: nextSeed(),
+      isDeleted: false,
+      fillStyle: "solid",
+      strokeWidth: 2,
+      strokeStyle: "solid",
+      roughness: 1,
+      opacity: 100,
+      angle: 0,
+      strokeColor: "#1e1e1e",
+      backgroundColor: "transparent",
+      seed: nextSeed(),
+      groupIds: [],
+      frameId: null,
+      roundness: null,
+      boundElements: [],
+      updated: 1,
+      link: null,
+      locked: false,
+    });
+
+    function shape(type, x, y, width, height, bg) {
+      return Object.assign(baseProps(), {
+        id: uid("s"),
+        type, x, y, width, height,
+        backgroundColor: bg,
+        roundness: type === "rectangle" ? { type: 3 } : null,
+      });
+    }
+
+    function text(x, y, width, height, value, fontSize = 18) {
+      return Object.assign(baseProps(), {
+        id: uid("t"),
+        type: "text",
+        x, y, width, height,
+        text: value,
+        originalText: value,
+        fontSize,
+        fontFamily: 1,
+        textAlign: "center",
+        verticalAlign: "middle",
+        containerId: null,
+        lineHeight: 1.25,
+        baseline: Math.round(fontSize * 0.8),
+      });
+    }
+
+    function labelFor(shapeEl, value, fontSize = 16) {
+      const padding = 8;
+      const lines = value.split("\n").length;
+      const w = shapeEl.width - padding * 2;
+      const h = lines * fontSize * 1.25;
+      return text(
+        shapeEl.x + padding,
+        shapeEl.y + (shapeEl.height - h) / 2,
+        w,
+        h,
+        value,
+        fontSize
+      );
+    }
+
+    function freeText(x, y, value, fontSize = 14, width = 220, align = "left") {
+      const lines = value.split("\n").length;
+      const h = lines * fontSize * 1.25;
+      const t = text(x, y, width, h, value, fontSize);
+      t.textAlign = align;
+      return t;
+    }
+
+    function arrow(x, y, points) {
+      const xs = points.map((p) => p[0]);
+      const ys = points.map((p) => p[1]);
+      return Object.assign(baseProps(), {
+        id: uid("a"),
+        type: "arrow",
+        x, y,
+        width: Math.max(...xs) - Math.min(...xs) || 1,
+        height: Math.max(...ys) - Math.min(...ys) || 1,
+        points,
+        lastCommittedPoint: null,
+        startBinding: null,
+        endBinding: null,
+        startArrowhead: null,
+        endArrowhead: "arrow",
+        elbowed: false,
+      });
+    }
+
+    // ---------- palette ----------
+    const C = {
+      start:      "#dfe6e9",
+      end:        "#dfe6e9",
+      researcher: "#bee5eb",
+      coder:      "#c3e6cb",
+      reviewer:   "#ffeeba",
+      tester:     "#f5c6cb",
+      deployer:   "#d6c6f0",
+      decision:   "#ffe5a0",
+    };
+
+    // ---------- layout ----------
+    const CX = 520;            // center X of main flow column
+    const W  = 320;            // worker box width
+    const H  = 80;             // worker box height
+    const DW = 240;            // diamond width
+    const DH = 130;            // diamond height
+    const SX = CX - W / 2;
+    const DX = CX - DW / 2;
+
+    const els = [];
+
+    // Title
+    els.push(freeText(CX - 340, 16, "Digital Workers Workflow — IFs & Loops", 28, 700, "center"));
+    els.push(freeText(
+      CX - 340, 60,
+      "Boxes = specialized digital workers • Diamonds = IF branches • Curved arrows = LOOPS (retry until condition met)",
+      14, 700, "center"
+    ));
+
+    // Main flow shapes
+    const start = shape("ellipse", SX + 60, 110, W - 120, 60, C.start);
+    els.push(start, labelFor(start, "Start", 20));
+
+    const researcher = shape("rectangle", SX, 220, W, H, C.researcher);
+    els.push(researcher, labelFor(researcher, "Researcher Worker\ngathers info / search", 15));
+
+    const dInfo = shape("diamond", DX, 360, DW, DH, C.decision);
+    els.push(dInfo, labelFor(dInfo, "IF\ninfo found?", 16));
+
+    const coder = shape("rectangle", SX, 540, W, H, C.coder);
+    els.push(coder, labelFor(coder, "Coder Worker\nwrites implementation", 15));
+
+    const reviewer = shape("rectangle", SX, 680, W, H, C.reviewer);
+    els.push(reviewer, labelFor(reviewer, "Reviewer Worker\nreviews diff & comments", 15));
+
+    const dApproved = shape("diamond", DX, 800, DW, DH, C.decision);
+    els.push(dApproved, labelFor(dApproved, "IF\napproved?", 16));
+
+    const tester = shape("rectangle", SX, 980, W, H, C.tester);
+    els.push(tester, labelFor(tester, "Tester Worker\nruns unit + e2e tests", 15));
+
+    const dTests = shape("diamond", DX, 1100, DW, DH, C.decision);
+    els.push(dTests, labelFor(dTests, "IF\ntests pass?", 16));
+
+    const deployer = shape("rectangle", SX, 1280, W, H, C.deployer);
+    els.push(deployer, labelFor(deployer, "Deployer Worker\nships to production", 15));
+
+    const end = shape("ellipse", SX + 60, 1400, W - 120, 60, C.end);
+    els.push(end, labelFor(end, "End", 20));
+
+    // Main vertical arrows
+    els.push(arrow(CX, 170, [[0, 0], [0, 50]]));      // start → researcher
+    els.push(arrow(CX, 300, [[0, 0], [0, 60]]));      // researcher → dInfo
+    els.push(arrow(CX, 490, [[0, 0], [0, 50]]));      // dInfo → coder
+    els.push(freeText(CX + 10, 500, "yes", 14, 40));
+    els.push(arrow(CX, 620, [[0, 0], [0, 60]]));      // coder → reviewer
+    els.push(arrow(CX, 760, [[0, 0], [0, 40]]));      // reviewer → dApproved
+    els.push(arrow(CX, 930, [[0, 0], [0, 50]]));      // dApproved → tester
+    els.push(freeText(CX + 10, 940, "yes", 14, 40));
+    els.push(arrow(CX, 1060, [[0, 0], [0, 40]]));     // tester → dTests
+    els.push(arrow(CX, 1230, [[0, 0], [0, 50]]));     // dTests → deployer
+    els.push(freeText(CX + 10, 1240, "yes", 14, 40));
+    els.push(arrow(CX, 1360, [[0, 0], [0, 40]]));     // deployer → end
+
+    // LOOP 1: dInfo no → back to researcher
+    // diamond right midpoint: (CX + DW/2, 360 + DH/2) = (640, 425)
+    // researcher right side at y=260: (SX + W, 260) = (680, 260)
+    {
+      const sx = CX + DW / 2;       // 640
+      const sy = 360 + DH / 2;      // 425
+      const tx = SX + W;            // 680
+      const ty = 260;
+      els.push(arrow(sx, sy, [
+        [0, 0],
+        [120, 0],
+        [120, ty - sy],
+        [tx - sx, ty - sy],
+      ]));
+      els.push(freeText(sx + 6, sy - 22, "no — retry search", 13, 180));
+      els.push(freeText(sx + 130, sy - 110, "LOOP 1\nretry research\nuntil info found", 13, 160));
+    }
+
+    // LOOP 2: dApproved no → back to coder
+    // diamond right mid: (640, 865) → coder right (680, 580)
+    {
+      const sx = CX + DW / 2;
+      const sy = 800 + DH / 2;
+      const tx = SX + W;
+      const ty = 580;
+      els.push(arrow(sx, sy, [
+        [0, 0],
+        [180, 0],
+        [180, ty - sy],
+        [tx - sx, ty - sy],
+      ]));
+      els.push(freeText(sx + 6, sy - 22, "no — revise diff", 13, 180));
+      els.push(freeText(sx + 200, sy - 160, "LOOP 2\nrevise until\nreviewer approves", 13, 180));
+    }
+
+    // LOOP 3: dTests no → back to coder
+    // diamond right mid: (640, 1165) → coder right (680, 580)
+    {
+      const sx = CX + DW / 2;
+      const sy = 1100 + DH / 2;
+      const tx = SX + W;
+      const ty = 580;
+      els.push(arrow(sx, sy, [
+        [0, 0],
+        [240, 0],
+        [240, ty - sy],
+        [tx - sx, ty - sy],
+      ]));
+      els.push(freeText(sx + 6, sy - 22, "no — fix bug", 13, 180));
+      els.push(freeText(sx + 260, sy - 340, "LOOP 3\nfix code & re-test\nuntil green", 13, 180));
+    }
+
+    // ---------- Legend (left side) ----------
+    const lx = 40;
+    let ly = 200;
+    els.push(freeText(lx, ly - 30, "Digital Workers", 20, 240, "left"));
+
+    const legend = [
+      ["Researcher", C.researcher, "finds context & sources"],
+      ["Coder",      C.coder,      "writes & edits code"],
+      ["Reviewer",   C.reviewer,   "judges quality of diff"],
+      ["Tester",     C.tester,     "runs tests, catches bugs"],
+      ["Deployer",   C.deployer,   "ships to environments"],
+    ];
+    legend.forEach(([name, color, desc], i) => {
+      const y = ly + i * 90;
+      const r = shape("rectangle", lx, y, 240, 70, color);
+      els.push(r);
+      const nameT = freeText(lx + 12, y + 10, name, 16, 220, "left");
+      const descT = freeText(lx + 12, y + 36, desc, 12, 220, "left");
+      els.push(nameT, descT);
+    });
+
+    // Control-flow legend
+    const cfY = ly + legend.length * 90 + 30;
+    els.push(freeText(lx, cfY, "Control flow", 20, 240, "left"));
+
+    const ifDia = shape("diamond", lx, cfY + 40, 110, 80, C.decision);
+    els.push(ifDia, labelFor(ifDia, "IF", 18));
+    els.push(freeText(lx + 125, cfY + 60, "branches the flow\nyes / no", 13, 180));
+
+    // Loop arrow icon
+    els.push(arrow(lx + 20, cfY + 160, [
+      [0, 0], [70, 0], [70, 40], [0, 40], [0, 20],
+    ]));
+    els.push(freeText(lx + 125, cfY + 170, "LOOP\nretry until\ncondition met", 13, 180));
+
+    // ---------- Mount ----------
+    const initialData = {
+      elements: els,
+      appState: {
+        viewBackgroundColor: "#fafafa",
+        gridSize: null,
+      },
+      scrollToContent: true,
+    };
+
+    const App = () =>
+      React.createElement(
+        "div",
+        { style: { width: "100%", height: "100%" } },
+        React.createElement(Excalidraw, {
+          initialData,
+          UIOptions: {
+            canvasActions: {
+              saveToActiveFile: false,
+              loadScene: false,
+            },
+          },
+        })
+      );
+
+    const mount = document.getElementById("app");
+    mount.innerHTML = "";
+    const root = createRoot(mount);
+    root.render(React.createElement(App));
+  </script>
+</body>
+</html>
